@@ -45,7 +45,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if len(candidates) != 1:
               raise SystemExit(f"Expected one generated MainActivity.java, found {len(candidates)}")
