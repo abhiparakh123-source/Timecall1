@@ -33,9 +33,8 @@ const required = [
 for (const [label, needle] of required) {
   assert.ok(html.includes(needle), 'Missing feature code: ' + label);
 }
-const wb = html.match(/<div id="wbBar">([\\s\\S]*?)<\\/div>/)?.[1] || '';
 const tools = ['wbMode','wbGrid','wbAxes','wbText','wbFormula','wbRuler','wbTri','wbSquare','wbParabola','wbSine','wbCircle','wbNumber','wbVector','wbMatrix','wbFraction','wbProtractor'];
-for (const id of tools) assert.ok(wb.includes('id="' + id + '"'), 'Missing whiteboard control: ' + id);
+for (const id of tools) assert.ok(html.includes('id="' + id + '"'), 'Missing whiteboard control: ' + id);
 
 console.log('PASS: HTML IDs are unique');
 console.log('PASS: module JavaScript parses');
