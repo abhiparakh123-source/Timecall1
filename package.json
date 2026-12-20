@@ -6,7 +6,8 @@
   "scripts": {
     "sync:android": "npx cap sync android",
     "open:android": "npx cap open android",
-    "build:android": "cd android && ./gradlew assembleDebug"
+    "build:android": "cd android && ./gradlew assembleDebug",
+    "test": "node scripts/check-app.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
