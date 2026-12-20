@@ -51,7 +51,7 @@ jobs:
           path = candidates[0]
           source = path.read_text()
           if "setTextZoom(100)" not in source:
-              imports = "\\n".join([
+              imports = chr(10).join([
                   "import android.os.Bundle;",
                   "import android.webkit.WebSettings;",
                   "import android.webkit.WebView;",
@@ -74,9 +74,9 @@ jobs:
                   }
               }
           }"""
-              source, count = re.subn(r"public class MainActivity extends BridgeActivity\\s*\\{\\s*\\}", body, source)
-              if count != 1:
-                  raise SystemExit(f"Could not safely patch generated MainActivity.java (class matches: {count})")
+              source = source.replace("public class MainActivity extends BridgeActivity {}", body)
+              if "setTextZoom(100)" not in source:
+                  raise SystemExit("Could not safely patch generated MainActivity.java")
               path.write_text(source)
           print(f"Configured native WebView sizing in {path}")
           PY
