@@ -1,0 +1,8 @@
+{
+  "appId": "com.timecall.app",
+  "appName": "TimeCall",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
