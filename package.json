@@ -1,0 +1,18 @@
+{
+  "name": "timecall-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android wrapper for TimeCall",
+  "scripts": {
+    "sync:android": "npx cap sync android",
+    "open:android": "npx cap open android",
+    "build:android": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
