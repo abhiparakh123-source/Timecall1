@@ -38,6 +38,10 @@ jobs:
       - name: Sync web app to Android
         run: npx cap sync android
 
+      - name: Apply custom TimeCall launcher icon
+        run: |
+          mkdir -p android/app/src/main/res
+          cp -R android-res/. android/app/src/main/res/
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
