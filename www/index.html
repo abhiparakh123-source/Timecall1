@@ -742,12 +742,15 @@ const wantCanvas = () => needFaceDraw() || fx.look !== 'none' || fx.bg !== 'none
 
 function capSize(t) { const w = (t.w || 0) >= 1920 ? 1920 : clamp(Math.round((t.w || 640) * 1.5), 640, 1280); return { w, h: Math.round(w * (t.h || 480) / (t.w || 640)) }; }
 async function startCamera(deviceId) {
+  setStatus('Requesting camera permission…');
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   const t = MODES[eff()], cs = capSize(t), w = cs.w, h = cs.h, f = Math.max(15, t.fps || 15);
   const base = { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: f } };
   camStream = await navigator.mediaDevices.getUserMedia({ video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: 'user' } });
+  setStatus('Camera permission granted — starting preview…');
   rawTrack = camStream.getVideoTracks()[0]; try { rawTrack.contentHint = 'motion'; } catch (e) {}
   video.srcObject = camStream; selfV.srcObject = camStream; selfV.play().catch(() => {}); await video.play();
+  setStatus('Camera ready — starting microphone…');
   if (outStream && curTrack && curTrack !== canvasTrack) {
     try { outStream.removeTrack(curTrack); } catch (e) {} curTrack = rawTrack; outStream.addTrack(rawTrack);
     if (!sharing) sendersOf('video').forEach(s => s.replaceTrack(rawTrack).catch(() => {}));
@@ -1406,6 +1409,7 @@ const nsOn = () => { const e = $('#nsOn'); return e ? e.checked : true; };
 const sendAudioTrack = () => curAudio || micTrack;
 
 async function startMic(deviceId) {
+  setStatus('Requesting microphone permission…');
   const old = micTrack; if (micStream) micStream.getTracks().forEach(t => t.stop());
   micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: nsOn(), autoGainControl: true, channelCount: 1, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) } });
   micTrack = micStream.getAudioTracks()[0]; if (!curAudio || curAudio === old) curAudio = micTrack;
