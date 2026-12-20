@@ -775,7 +775,17 @@ async function listDevices() {
   } catch (e) {}
 }
 async function initMedia() {
-  try { await startCamera(); } catch (e) { setStatus('Camera blocked – allow access and reload'); return false; }
+  try {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      throw new Error('Camera API unavailable. Check that the app is using its secure Capacitor HTTPS origin.');
+    }
+    await startCamera();
+  } catch (e) {
+    console.error('TimeCall camera startup failed:', e);
+    const reason = e && (e.name || e.message) ? (e.name || e.message) : 'Unknown camera error';
+    setStatus('Camera unavailable: ' + String(reason).slice(0, 90) + ' — check app permissions and retry');
+    return false;
+  }
   try { await startMic(); } catch (e) { toast('Microphone unavailable – you can still join with video', true); }
   cv.width = Math.min(video.videoWidth || 640, 640); cv.height = Math.round(cv.width * (video.videoHeight || 480) / (video.videoWidth || 640));
   canvasTrack = cv.captureStream(60).getVideoTracks()[0]; try { canvasTrack.contentHint = 'motion'; } catch (e) {}
