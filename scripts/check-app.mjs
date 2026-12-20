@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const html = fs.readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
+const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
+const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate IDs');
+
+const moduleScripts = [...html.matchAll(/<script\\s+type="module">([\\s\\S]*?)<\\/script>/gi)];
+assert.equal(moduleScripts.length, 1, 'Expected exactly one complete module script');
+const syntax = spawnSync(process.execPath, ['--check', '--input-type=module'], {
+  input: moduleScripts[0][1], encoding: 'utf8'
+});
+assert.equal(syntax.status, 0, 'Module JavaScript syntax check failed: ' + syntax.stderr);
+
+const required = [
+  ['camera capture', 'navigator.mediaDevices.getUserMedia'],
+  ['screen-capture API path', 'navigator.mediaDevices.getDisplayMedia'],
+  ['screen-share start handler', 'async function startShare'],
+  ['screen-share stop handler', 'async function stopShare'],
+  ['screen-share sender replacement', 'replaceTrack(t)'],
+  ['PeerJS room creation', 'new Peer('],
+  ['peer video call', 'peer.call('],
+  ['whiteboard stroke batching', 'function wbFlush'],
+  ['whiteboard presets', 'function wbPreset'],
+  ['call timer', 'function startTimer'],
+  ['unlimited call option', 'noLimit'],
+  ['recording support', 'MediaRecorder'],
+  ['chat message handling', 'function onData'],
+  ['call cleanup', 'function endCall']
+];
+for (const [label, needle] of required) {
+  assert.ok(html.includes(needle), 'Missing feature code: ' + label);
+}
+const wb = html.match(/<div id="wbBar">([\\s\\S]*?)<\\/div>/)?.[1] || '';
+const tools = ['wbMode','wbGrid','wbAxes','wbText','wbFormula','wbRuler','wbTri','wbSquare','wbParabola','wbSine','wbCircle','wbNumber','wbVector','wbMatrix','wbFraction','wbProtractor'];
+for (const id of tools) assert.ok(wb.includes('id="' + id + '"'), 'Missing whiteboard control: ' + id);
+
+console.log('PASS: HTML IDs are unique');
+console.log('PASS: module JavaScript parses');
+console.log('PASS: core call, media, screen-share, timer, recording, chat and whiteboard code is present');
+console.log('PASS: ' + tools.length + ' whiteboard controls are present');
+console.log('NOTE: These are static checks; live network, permissions and device behaviour require real-device testing.');
