@@ -10,6 +10,10 @@ assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate 
 const moduleStart = html.indexOf('<script type="module">');
 const moduleEnd = html.indexOf('</script>', moduleStart);
 assert.ok(moduleStart >= 0 && moduleEnd > moduleStart, 'Expected a complete module script');
+
+assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">/, 'Mobile viewport must use device width and initial scale');
+assert.ok(html.includes('Android / narrow-screen layout guard'), 'Android narrow-screen layout guard is missing');
+assert.ok(html.includes('-webkit-text-size-adjust:100%'), 'Browser text autosizing must be normalized');
 const moduleSource = html.slice(moduleStart + '<script type="module">'.length, moduleEnd);
 const syntax = spawnSync(process.execPath, ['--check', '--input-type=module'], {
   input: moduleSource, encoding: 'utf8'
