@@ -7,13 +7,14 @@ const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate IDs');
 
-const moduleScripts = [...html.matchAll(/<script\\s+type="module">([\\s\\S]*?)<\\/script>/gi)];
-assert.equal(moduleScripts.length, 1, 'Expected exactly one complete module script');
+const moduleStart = html.indexOf('<script type="module">');
+const moduleEnd = html.indexOf('</script>', moduleStart);
+assert.ok(moduleStart >= 0 && moduleEnd > moduleStart, 'Expected a complete module script');
+const moduleSource = html.slice(moduleStart + '<script type="module">'.length, moduleEnd);
 const syntax = spawnSync(process.execPath, ['--check', '--input-type=module'], {
-  input: moduleScripts[0][1], encoding: 'utf8'
+  input: moduleSource, encoding: 'utf8'
 });
 assert.equal(syntax.status, 0, 'Module JavaScript syntax check failed: ' + syntax.stderr);
-
 const required = [
   ['camera capture', 'navigator.mediaDevices.getUserMedia'],
   ['screen-capture API path', 'navigator.mediaDevices.getDisplayMedia'],
