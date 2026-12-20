@@ -45,19 +45,21 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if len(candidates) != 1:
               raise SystemExit(f"Expected one generated MainActivity.java, found {len(candidates)}")
           path = candidates[0]
           source = path.read_text()
           if "setTextZoom(100)" not in source:
-              source = source.replace(
-                  "import com.getcapacitor.BridgeActivity;",
-                  "import android.os.Bundle;\\nimport android.webkit.WebSettings;\\nimport android.webkit.WebView;\\nimport com.getcapacitor.BridgeActivity;"
-              )
-              source = source.replace(
-                  "public class MainActivity extends BridgeActivity {}",
-                  """public class MainActivity extends BridgeActivity {
+              imports = "\\n".join([
+                  "import android.os.Bundle;",
+                  "import android.webkit.WebSettings;",
+                  "import android.webkit.WebView;",
+                  "import com.getcapacitor.BridgeActivity;"
+              ])
+              source = source.replace("import com.getcapacitor.BridgeActivity;", imports)
+              body = """public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -73,9 +75,9 @@ jobs:
                   }
               }
           }"""
-              )
-              if "setTextZoom(100)" not in source:
-                  raise SystemExit("Could not safely patch generated MainActivity.java")
+              source, count = re.subn(r"public class MainActivity extends BridgeActivity\\s*\\{\\s*\\}", body, source)
+              if count != 1:
+                  raise SystemExit(f"Could not safely patch generated MainActivity.java (class matches: {count})")
               path.write_text(source)
           print(f"Configured native WebView sizing in {path}")
           PY
