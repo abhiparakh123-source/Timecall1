@@ -38,6 +38,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Configure Android camera and microphone permissions
+        run: node scripts/patch-android-manifest.mjs
+
       - name: Sync web app to Android
         run: npx cap sync android
 
